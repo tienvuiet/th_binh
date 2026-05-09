@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(title='Dashboard')}"></head>
+<body>
+<div class="admin-wrap">
+
+  <!-- Sidebar -->
+  <th:block th:replace="~{fragments/layout :: sidebar(active='dash')}"/>
+
+  <!-- Main -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <th:block th:replace="~{fragments/layout :: topbar(title='Dashboard', breadcrumb='Admin / Dashboard')}"/>
+
+    <div class="page-content">
+
+      <!-- Flash -->
+      <th:block th:replace="~{fragments/layout :: flash}"/>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="ti ti-bus"></i></div>
+          <div class="stat-label">Tổng số xe</div>
+          <div class="stat-value" th:text="${totalBus ?: 0}">0</div>
+          <div class="stat-change">Danh mục xe đang quản lý</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="ti ti-ticket"></i></div>
+          <div class="stat-label">Vé</div>
+          <div class="stat-value" th:text="${totalticket ?: 0}">0</div>
+          <div class="stat-change">Dữ liệu cố định trong hệ thống</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="ti ti-route"></i></div>
+          <div class="stat-label">Tuyến đường</div>
+          <div class="stat-value" th:text="${totalRoute ?: 0}">0</div>
+          <div class="stat-change">Dữ liệu cố định trong hệ thống</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon amber"><i class="ti ti-map-pin"></i></div>
+          <div class="stat-label">Địa điểm</div>
+          <div class="stat-value" th:text="${totalLocation ?: 0}">0</div>
+          <div class="stat-change">Dữ liệu cố định trong hệ thống</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon red"><i class="ti ti-users"></i></div>
+          <div class="stat-label">Tài khoản</div>
+          <div class="stat-value" th:text="${totalUser ?: 0}">0</div>
+          <div class="stat-change">Staff và Admin</div>
+        </div>
+
+      </div>
+
+      <!-- Bottom grid -->
+      <div class="grid-2">
+
+        <!-- Recent buses -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="ti ti-bus"></i>
+              Xe mới nhất
+            </div>
+            <a href="/admin/bus" class="btn btn-secondary btn-sm">
+              <i class="ti ti-arrow-right"></i> Xem tất cả
+            </a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+              <tr>
+                <th>Biển số</th>
+                <th>Loại xe</th>
+                <th>Ghế</th>
+                <th>Trạng thái</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:if="${#lists.isEmpty(recentBuses)}">
+                <td colspan="4" style="text-align:center; color:var(--text-hint); padding:24px">Chưa có dữ liệu</td>
+              </tr>
+              <tr th:each="bus : ${recentBuses}">
+                <td>
+                  <a th:href="@{/admin/bus/{id}(id=${bus.id})}"
+                     style="color:var(--blue); text-decoration:none; font-weight:500"
+                     th:text="${bus.licensePlate}">51B-00000</a>
+                </td>
+                <td th:text="${bus.type}">Limousine</td>
+                <td th:text="${bus.totalSeats}">34</td>
+                <td>
+                    <span class="badge badge-green" th:if="${bus.status == 'ACTIVE'}">
+                      <i class="ti ti-circle-filled"></i> Hoạt động
+                    </span>
+                  <span class="badge badge-amber" th:if="${bus.status == 'MAINTENANCE'}">
+                      <i class="ti ti-tool"></i> Bảo dưỡng
+                    </span>
+                  <span class="badge badge-red" th:if="${bus.status == 'INACTIVE'}">
+                      <i class="ti ti-circle-x"></i> Ngừng HĐ
+                    </span>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Routes overview -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="ti ti-route"></i>
+              Tuyến đường
+            </div>
+            <a href="/admin/route" class="btn btn-secondary btn-sm">
+              <i class="ti ti-arrow-right"></i> Xem tất cả
+            </a>
+          </div>
+          <div>
+            <div th:if="${#lists.isEmpty(routes)}"
+                 style="text-align:center; color:var(--text-hint); padding:24px">Chưa có dữ liệu</div>
+            <div class="user-list-item" th:each="route : ${routes}" style="align-items:center">
+              <div style="width:34px; height:34px; background:var(--blue-light); border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0">
+                <i class="ti ti-route" style="color:var(--blue); font-size:16px"></i>
+              </div>
+              <div style="flex:1">
+                <div style="font-weight:500; font-size:13px">
+                  <span th:text="${route.departureLocation}">Hà Nội</span>
+                  <i class="ti ti-arrow-right" style="font-size:13px; color:var(--text-hint); margin:0 4px"></i>
+                  <span th:text="${route.arrivalLocation}">TP.HCM</span>
+                </div>
+                <div style="font-size:11px; color:var(--text-muted)" th:text="${route.distance} + ' km — ' + ${route.duration}"></div>
+              </div>
+              <span class="badge badge-blue">Nội địa</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- /grid-2 -->
+
+    </div>
+    <!-- /page-content -->
+  </div>
+  <!-- /main -->
+</div>
+</body>
+</html>

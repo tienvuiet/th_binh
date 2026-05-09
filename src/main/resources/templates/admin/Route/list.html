@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Tuyến đường')}"></head>
+<body>
+<div class="admin-wrap">
+
+    <th:block th:replace="~{fragments/layout :: sidebar(active='route')}"/>
+
+    <div class="main">
+        <th:block th:replace="~{fragments/layout :: topbar(title='Tuyến đường', breadcrumb='Admin / Tuyến đường')}"/>
+
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <div class="page-header-title">Tuyến đường</div>
+                    <div class="page-header-sub">Danh sách tuyến đường trong hệ thống (dữ liệu seed)</div>
+                </div>
+            </div>
+
+            <!-- Read-only notice -->
+            <div class="readonly-notice" style="margin-bottom:16px">
+                <i class="ti ti-info-circle"></i>
+                Dữ liệu tuyến đường được seed cố định trong hệ thống. Admin chỉ có quyền xem.
+            </div>
+
+            <div class="card">
+
+                <!-- Search bar -->
+                <div class="filter-bar">
+                    <form method="get" action="/admin/route" style="display:flex; gap:10px; align-items:center">
+                        <div class="search-input-wrap">
+                            <i class="ti ti-search"></i>
+                            <input type="text" name="keyword" class="search-input"
+                                   placeholder="Tìm tuyến đường..."
+                                   th:value="${keyword}"/>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-filter"></i> Tìm
+                        </button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Mã tuyến</th>
+                            <th>Điểm đi</th>
+                            <th>Điểm đến</th>
+                            <th>Khoảng cách</th>
+                            <th>Thời gian dự kiến</th>
+                            <th>Số xe phục vụ</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(routes)}">
+                            <td colspan="8" style="text-align:center; padding:40px; color:var(--text-hint)">
+                                <i class="ti ti-route-off" style="font-size:32px; display:block; margin-bottom:8px"></i>
+                                Không có tuyến đường nào
+                            </td>
+                        </tr>
+                        <tr th:each="route, stat : ${routes}">
+                            <td style="color:var(--text-hint)" th:text="${stat.index + 1}">1</td>
+                            <td>
+                                <span class="badge badge-blue" th:text="${route.code}">R001</span>
+                            </td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px">
+                                    <i class="ti ti-map-pin" style="color:var(--blue); font-size:16px"></i>
+                                    <span th:text="${route.departureLocation}">Hà Nội</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px">
+                                    <i class="ti ti-flag" style="color:var(--green-dark); font-size:16px"></i>
+                                    <span th:text="${route.arrivalLocation}">TP.HCM</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span style="font-weight:500" th:text="${route.distance}">1726</span>
+                                <span style="color:var(--text-hint); font-size:12px"> km</span>
+                            </td>
+                            <td th:text="${route.duration}">~30 giờ</td>
+                            <td>
+                                <span class="badge badge-green" th:text="${route.busCount} + ' xe'">3 xe</span>
+                            </td>
+                            <td>
+                  <span class="badge badge-green" th:if="${route.active}">
+                    <i class="ti ti-circle-filled"></i> Hoạt động
+                  </span>
+                                <span class="badge badge-red" th:unless="${route.active}">
+                    <i class="ti ti-circle-x"></i> Tạm dừng
+                  </span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer">
+                    <span th:text="'Tổng ' + ${#lists.size(routes)} + ' tuyến đường'">Tổng 8 tuyến đường</span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

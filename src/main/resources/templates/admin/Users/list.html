@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(title='Tài khoản')}"></head>
+<body>
+<div class="admin-wrap">
+
+    <th:block th:replace="~{fragments/layout :: sidebar(active='users')}"/>
+
+    <div class="main">
+        <th:block th:replace="~{fragments/layout :: topbar(title='Quản lý tài khoản', breadcrumb='Admin / Tài khoản')}"/>
+
+        <div class="page-content">
+
+            <th:block th:replace="~{fragments/layout :: flash}"/>
+
+            <div class="page-header">
+                <div>
+                    <div class="page-header-title">Quản lý tài khoản</div>
+                    <div class="page-header-sub">Quản lý staff, admin và phân quyền truy cập</div>
+                </div>
+                <a href="/admin/users/create" class="btn btn-primary" sec:authorize="hasRole('ADMIN')">
+                    <i class="ti ti-user-plus"></i> Thêm tài khoản
+                </a>
+            </div>
+
+            <div class="card">
+
+                <div class="filter-bar">
+                    <form method="get" action="/admin/users" style="display:flex; gap:10px; align-items:center; flex:1">
+                        <div class="search-input-wrap">
+                            <i class="ti ti-search"></i>
+                            <input type="text" name="keyword" class="search-input"
+                                   placeholder="Tìm tên, email, số điện thoại..."
+                                   th:value="${keyword}"/>
+                        </div>
+                        <select name="role" class="form-control" style="width:150px; padding:8px 36px 8px 12px">
+                            <option value="">Tất cả vai trò</option>
+                            <option value="ADMIN" th:selected="${role == 'ADMIN'}">Admin</option>
+                            <option value="STAFF" th:selected="${role == 'STAFF'}">Staff</option>
+                        </select>
+                        <select name="locked" class="form-control" style="width:150px; padding:8px 36px 8px 12px">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="false" th:selected="${locked == 'false'}">Đang hoạt động</option>
+                            <option value="true"  th:selected="${locked == 'true'}">Bị khóa</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-filter"></i> Lọc
+                        </button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tài khoản</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th sec:authorize="hasRole('ADMIN')">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(users.content)}">
+                            <td colspan="8" style="text-align:center; padding:40px; color:var(--text-hint)">
+                                <i class="ti ti-users-group" style="font-size:32px; display:block; margin-bottom:8px"></i>
+                                Không tìm thấy tài khoản nào
+                            </td>
+                        </tr>
+                        <tr th:each="user, stat : ${users.content}">
+                            <td style="color:var(--text-hint)" th:text="${users.number * users.size + stat.index + 1}">1</td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:12px">
+                                    <!-- Avatar with initials -->
+                                    <div class="user-avatar"
+                                         th:style="'background:' + ${user.role.name() == 'ADMIN' ? 'var(--red-light); color:var(--red-dark)' : 'var(--blue-light); color:var(--blue)'}"
+                                         th:text="${#strings.toUpperCase(#strings.substring(user.fullName, 0, 2))}">AD</div>
+                                    <div>
+                                        <div style="font-weight:500" th:text="${user.fullName}">Nguyễn Văn A</div>
+                                        <div style="font-size:12px; color:var(--text-muted)" th:text="${user.username}">admin</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td th:text="${user.email}" style="color:var(--text-muted)">email@busco.vn</td>
+                            <td th:text="${user.phone ?: '—'}" style="color:var(--text-muted)">0901234567</td>
+                            <td>
+                  <span class="badge badge-red" th:if="${user.role.name() == 'ADMIN'}">
+                    <i class="ti ti-crown"></i> Admin
+                  </span>
+                                <span class="badge badge-blue" th:if="${user.role.name() == 'STAFF'}">
+                    <i class="ti ti-user"></i> Staff
+                  </span>
+                            </td>
+                            <td>
+                  <span class="badge badge-green" th:unless="${user.locked}">
+                    <i class="ti ti-circle-filled"></i> Hoạt động
+                  </span>
+                                <span class="badge badge-red" th:if="${user.locked}">
+                    <i class="ti ti-lock"></i> Bị khóa
+                  </span>
+                            </td>
+                            <td style="color:var(--text-muted); font-size:12px"
+                                th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy')}">01/01/2024</td>
+                            <td sec:authorize="hasRole('ADMIN')">
+                                <div class="action-btns">
+                                    <a class="btn-icon btn-icon-edit"
+                                       th:href="@{/admin/users/{id}/edit(id=${user.id})}"
+                                       title="Chỉnh sửa">
+                                        <i class="ti ti-edit"></i>
+                                    </a>
+                                    <!-- Lock/Unlock toggle -->
+                                    <form th:action="@{/admin/users/{id}/toggle-lock(id=${user.id})}" method="post"
+                                          style="display:inline"
+                                          th:if="${user.username != #authentication.name}">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                        <button type="submit"
+                                                class="btn-icon"
+                                                th:classappend="${user.locked} ? 'btn-icon-view' : 'btn-icon-del'"
+                                                th:title="${user.locked} ? 'Mở khóa tài khoản' : 'Khóa tài khoản'">
+                                            <i class="ti"
+                                               th:classappend="${user.locked} ? 'ti-lock-open' : 'ti-lock'"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Delete -->
+                                    <button class="btn-icon btn-icon-del"
+                                            th:if="${user.username != #authentication.name}"
+                                            th:onclick="|confirmDeleteUser(${user.id}, '${user.fullName}')|"
+                                            title="Xóa tài khoản">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer">
+                    <span th:text="'Hiển thị ' + ${users.numberOfElements} + ' / ' + ${users.totalElements} + ' tài khoản'"></span>
+                    <th:block th:replace="~{fragments/layout :: pagination(page=${users}, baseUrl='/admin/users')}"/>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Delete modal -->
+<div id="deleteUserModal" class="modal-overlay" style="display:none">
+    <div class="modal">
+        <div class="modal-icon"><i class="ti ti-user-x"></i></div>
+        <div class="modal-title">Xóa tài khoản</div>
+        <div class="modal-desc">
+            Bạn có chắc muốn xóa tài khoản <strong id="userName"></strong>?<br>
+            Hành động này không thể hoàn tác.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="document.getElementById('deleteUserModal').style.display='none'">Hủy</button>
+            <form id="deleteUserForm" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-danger">
+                    <i class="ti ti-trash"></i> Xóa
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDeleteUser(id, name) {
+        document.getElementById('userName').textContent = name;
+        document.getElementById('deleteUserForm').action = '/admin/users/' + id + '/delete';
+        document.getElementById('deleteUserModal').style.display = 'flex';
+    }
+</script>
+</body>
+</html>

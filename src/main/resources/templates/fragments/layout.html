@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- ════════════════════════════════════════════
+     FRAGMENT: head (css, meta)
+     Usage: th:replace="~{fragments/layout :: head(title='Trang')}"
+     ════════════════════════════════════════════ -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' — BusAdmin'">BusAdmin</title>
+    <!-- Tabler Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css"/>
+    <!-- Admin CSS -->
+    <link rel="stylesheet" th:href="@{/css/admin.css}"/>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+</head>
+
+<!-- ════════════════════════════════════════════
+     FRAGMENT: sidebar
+     Usage: th:replace="~{fragments/layout :: sidebar(active='bus')}"
+     active: dash | bus | route | location | users
+     ════════════════════════════════════════════ -->
+<nav th:fragment="sidebar(active)" class="sidebar">
+
+    <!-- Logo -->
+    <a href="/admin" class="sidebar-logo" style="text-decoration:none">
+        <div class="sidebar-logo-icon">
+            <i class="ti ti-bus"></i>
+        </div>
+        <div>
+            <div class="sidebar-logo-text">BusAdmin</div>
+            <div class="sidebar-logo-sub">Quản trị hệ thống</div>
+        </div>
+    </a>
+
+    <!-- Navigation -->
+    <div class="sidebar-nav">
+
+        <div class="nav-section">Tổng quan</div>
+
+        <a href="/admin" class="nav-item" th:classappend="${active == 'dash'} ? 'active' : ''">
+            <i class="ti ti-layout-dashboard"></i>
+            Dashboard
+        </a>
+
+        <div class="nav-section">Quản lý</div>
+
+        <a th:href="@{/admin/bus/list}" class="nav-item" th:classappend="${active == 'bus'} ? 'active' : ''">
+            <i class="ti ti-bus"></i>
+            Danh mục xe
+        </a>
+
+        <a th:href="@{/admin/ticket/list}"
+           class="nav-item"
+           th:classappend="${active == 'ticket'} ? 'active' : ''">
+            <i class="ti ti-ticket"></i>
+            Vé
+        </a>
+
+        <a href="/admin/route"
+           class="nav-item"
+           th:classappend="${active == 'route'} ? 'active' : ''">
+            <i class="ti ti-route"></i>
+            Tuyến đường
+        </a>
+        <a href="/admin/location" class="nav-item" th:classappend="${active == 'location'} ? 'active' : ''">
+            <i class="ti ti-map-pin"></i>
+            Địa điểm
+        </a>
+
+        <a href="/admin/users" class="nav-item" th:classappend="${active == 'users'} ? 'active' : ''">
+            <i class="ti ti-users"></i>
+            Tài khoản
+        </a>
+
+        <div class="nav-section">Hệ thống</div>
+
+        <a href="/admin/report" class="nav-item" th:classappend="${active == 'report'} ? 'active' : ''">
+            <i class="ti ti-chart-bar"></i>
+            Báo cáo
+        </a>
+
+    </div>
+
+    <!-- Bottom user info -->
+    <div class="sidebar-bottom">
+        <div class="sidebar-user">
+            <!-- Avatar initials từ session -->
+            <div class="user-avatar"
+                 th:text="${#strings.toUpperCase(#strings.substring(session.userLogin, 0, 2))}">AD</div>
+            <div>
+                <div class="user-name" th:text="${session.userLogin}">Admin</div>
+                <div class="user-role" th:if="${session.role == 'ADMIN'}">Quản trị viên</div>
+                <div class="user-role" th:if="${session.role == 'STAFF'}">Nhân viên</div>
+            </div>
+            <!-- Logout -->
+            <form th:action="@{/auth/logout}" method="get" style="margin-left:auto">
+                <button type="submit" class="btn-logout" title="Đăng xuất">
+                    <i class="ti ti-logout"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</nav>
+
+<!-- ════════════════════════════════════════════
+     FRAGMENT: topbar
+     Usage: th:replace="~{fragments/layout :: topbar(title='Danh mục xe', breadcrumb='Quản lý / Danh mục xe')}"
+     ════════════════════════════════════════════ -->
+<header th:fragment="topbar(title, breadcrumb)" class="topbar">
+    <div class="topbar-left">
+        <div>
+            <div class="topbar-title" th:text="${title}">Trang</div>
+            <div class="topbar-breadcrumb" th:text="${breadcrumb}">Admin / Trang</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <a href="/admin" class="topbar-icon" title="Dashboard">
+            <i class="ti ti-home"></i>
+        </a>
+        <div class="topbar-icon" title="Thông báo">
+            <i class="ti ti-bell"></i>
+            <div class="notif-dot"></div>
+        </div>
+    </div>
+</header>
+
+<!-- ════════════════════════════════════════════
+     FRAGMENT: flash messages (success / error)
+     Usage: th:replace="~{fragments/layout :: flash}"
+     Requires model attrs: successMsg, errorMsg
+     ════════════════════════════════════════════ -->
+<div th:fragment="flash">
+    <div th:if="${successMsg}" class="alert alert-success">
+        <i class="ti ti-circle-check"></i>
+        <span th:text="${successMsg}"></span>
+    </div>
+    <div th:if="${errorMsg}" class="alert alert-error">
+        <i class="ti ti-alert-circle"></i>
+        <span th:text="${errorMsg}"></span>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     FRAGMENT: pagination
+     Usage: th:replace="~{fragments/layout :: pagination(page=page, baseUrl='/admin/bus')}"
+     Requires Spring Page object in model as 'page'
+     ════════════════════════════════════════════ -->
+<div th:fragment="pagination(page, baseUrl)" class="pagination">
+    <a class="page-btn" th:classappend="${page.first} ? 'disabled'"
+       th:href="@{${baseUrl}(p=${page.number - 1})}">
+        <i class="ti ti-chevron-left"></i>
+    </a>
+    <th:block th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+        <a class="page-btn" th:classappend="${i == page.number} ? 'active'"
+           th:text="${i + 1}"
+           th:href="@{${baseUrl}(p=${i})}">1</a>
+    </th:block>
+    <a class="page-btn" th:classappend="${page.last} ? 'disabled'"
+       th:href="@{${baseUrl}(p=${page.number + 1})}">
+        <i class="ti ti-chevron-right"></i>
+    </a>
+</div>
+
+
+
+<!-- ===== NAVBAR FRAGMENT ===== -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="navbar-inner">
+        <a th:href="@{/}" class="nav-brand">
+            <i class="ti ti-bus-double-decker" aria-hidden="true"></i>
+            <span>Bus<em>Ticket</em>Pro</span>
+        </a>
+        <div class="nav-actions">
+            <a th:href="@{/passenger/tickets}" class="nav-link">
+                <i class="ti ti-ticket" aria-hidden="true"></i>
+                <span>Tra cứu vé</span>
+            </a>
+            <a th:href="@{/support}" class="nav-link">
+                <i class="ti ti-headset" aria-hidden="true"></i>
+                <span>Hỗ trợ</span>
+            </a>
+            <!-- Chưa đăng nhập -->
+            <div th:if="${username == null}" class="nav-auth">
+                <a th:href="@{/auth/login}" class="btn-ghost">Đăng nhập</a>
+                <a th:href="@{/auth/register}" class="btn-cta">Đăng ký</a>
+            </div>
+            <!-- Đã đăng nhập -->
+            <div th:if="${username != null}" class="nav-user-wrap">
+                <button class="nav-avatar" onclick="toggleDropdown()" aria-label="Tài khoản">
+                    <span id="avatarInitial" th:text="${username.substring(0,1).toUpperCase()}">U</span>
+                </button>
+                <div class="dropdown-menu" id="userDropdown">
+                    <div class="dropdown-header">
+                        <span th:text="${username}">username</span>
+                    </div>
+                    <a th:href="@{/passenger/profile}"><i class="ti ti-user-circle"></i> Hồ sơ</a>
+                    <a th:href="@{/passenger/tickets}"><i class="ti ti-ticket"></i> Vé của tôi</a>
+                    <div class="dropdown-divider"></div>
+                    <form th:action="@{/logout}" method="get">
+                        <button type="submit" class="dropdown-logout">
+                            <i class="ti ti-logout"></i> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== FOOTER FRAGMENT ===== -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <i class="ti ti-bus-double-decker" aria-hidden="true"></i>
+            <span>Bus<em>Ticket</em>Pro</span>
+        </div>
+        <p class="footer-copy">© 2026 BusTicketPro · Đặt vé xe khách trực tuyến toàn quốc</p>
+        <div class="footer-links">
+            <a href="#">Điều khoản</a>
+            <a href="#">Bảo mật</a>
+            <a href="#">Liên hệ</a>
+        </div>
+    </div>
+</footer>
+
+<!-- ===== DROPDOWN SCRIPT FRAGMENT ===== -->
+<th:block th:fragment="navScript">
+    <script>
+        function toggleDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+        document.addEventListener('click', function(e) {
+            const wrap = document.querySelector('.nav-user-wrap');
+            if (wrap && !wrap.contains(e.target))
+                document.getElementById('userDropdown')?.classList.remove('show');
+        });
+    </script>
+</th:block>
+</html>

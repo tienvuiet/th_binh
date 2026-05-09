@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --teal-50: #E1F5EE;
+            --teal-200: #5DCAA5;
+            --teal-400: #1D9E75;
+            --teal-600: #0F6E56;
+            --teal-800: #085041;
+            --slate-100: #F4F6F9;
+            --slate-200: #E8ECF2;
+            --slate-400: #9CA8B8;
+            --slate-600: #5A6478;
+            --slate-900: #1A1F2E;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'DM Sans', sans-serif;
+            background: #F0F4F0;
+            background-image:
+                    radial-gradient(ellipse 700px 500px at 80% 20%, rgba(29,158,117,0.08) 0%, transparent 70%),
+                    radial-gradient(ellipse 500px 400px at 10% 80%, rgba(93,202,165,0.07) 0%, transparent 70%);
+        }
+
+        .card {
+            width: min(920px, 95vw);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 20px 60px rgba(0,0,0,0.08), 0 1px 0 rgba(255,255,255,0.8) inset;
+        }
+
+        /* ── LEFT PANEL ── */
+        .panel-left {
+            position: relative;
+            background: linear-gradient(160deg, #0F6E56 0%, #1D9E75 55%, #5DCAA5 100%);
+            padding: 56px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .panel-left::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                    radial-gradient(circle 280px at 110% -20%, rgba(255,255,255,0.12) 0%, transparent 70%),
+                    radial-gradient(circle 200px at -20% 110%, rgba(0,0,0,0.1) 0%, transparent 70%);
+        }
+
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,0.15);
+        }
+        .deco-circle:nth-child(1) { width: 320px; height: 320px; top: -80px; right: -80px; }
+        .deco-circle:nth-child(2) { width: 180px; height: 180px; top: 40px; right: -30px; }
+        .deco-circle:nth-child(3) { width: 200px; height: 200px; bottom: -60px; left: -40px; }
+
+        .brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-icon {
+            width: 48px; height: 48px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .brand-icon svg { width: 26px; height: 26px; fill: white; }
+
+        .panel-left h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(30px, 3.5vw, 40px);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-bottom: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .panel-left p {
+            font-size: 15px;
+            color: rgba(255,255,255,0.78);
+            line-height: 1.7;
+            max-width: 280px;
+        }
+
+        .features {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 48px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.88);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .feature-dot {
+            width: 8px; height: 8px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── RIGHT PANEL ── */
+        .panel-right {
+            background: #ffffff;
+            padding: 56px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header {
+            margin-bottom: 36px;
+        }
+
+        .form-header .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--teal-400);
+            background: var(--teal-50);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+
+        .form-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--slate-900);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            font-size: 14px;
+            color: var(--slate-400);
+        }
+
+        form { width: 100%; }
+
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: var(--slate-600);
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--slate-400);
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px 0 44px;
+            border: 1.5px solid var(--slate-200);
+            border-radius: 12px;
+            background: var(--slate-100);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            color: var(--slate-900);
+            outline: none;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        .input-wrap input::placeholder { color: var(--slate-400); }
+
+        .input-wrap input:focus {
+            background: #fff;
+            border-color: var(--teal-400);
+            box-shadow: 0 0 0 4px rgba(29,158,117,0.08);
+        }
+
+        .input-wrap input:focus + .icon,
+        .input-wrap:focus-within .icon {
+            color: var(--teal-400);
+        }
+
+        .field small {
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #E24B4A;
+        }
+
+        .btn-submit {
+            width: 100%;
+            height: 50px;
+            background: var(--teal-600);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            letter-spacing: 0.2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.06) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .btn-submit:hover {
+            background: var(--teal-400);
+            box-shadow: 0 6px 20px rgba(15,110,86,0.28);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:active { transform: translateY(0); box-shadow: none; }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13.5px;
+            color: var(--slate-400);
+        }
+
+        .footer-link a {
+            color: var(--teal-600);
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1.5px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .footer-link a:hover { border-color: var(--teal-600); }
+
+        /* ── TOAST ALERT ── */
+        #login-alert {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px 20px;
+            min-width: 300px;
+            max-width: 380px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.06), 0 12px 36px rgba(0,0,0,0.12);
+            border-left: 4px solid #E24B4A;
+            animation: toastIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #login-alert .alert-icon {
+            width: 22px; height: 22px;
+            background: #FCEBEB;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        #login-alert .alert-icon svg { width: 13px; height: 13px; stroke: #E24B4A; fill: none; }
+
+        #login-alert .alert-body { flex: 1; }
+
+        #login-alert .alert-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #A32D2D;
+            margin-bottom: 2px;
+        }
+
+        #login-alert .alert-msg {
+            font-size: 13px;
+            color: var(--slate-600);
+        }
+
+        #login-alert .close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--slate-400);
+            padding: 0;
+            line-height: 1;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            transition: color 0.15s;
+            font-size: 18px;
+        }
+
+        #login-alert .close-btn:hover { color: var(--slate-900); background: none; transform: none; box-shadow: none; }
+
+        @keyframes toastIn {
+            from { transform: translateX(110%); opacity: 0; }
+            to   { transform: translateX(0);    opacity: 1; }
+        }
+
+        @media (max-width: 640px) {
+            .card { grid-template-columns: 1fr; }
+            .panel-left { display: none; }
+            .panel-right { padding: 40px 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <!-- LEFT PANEL -->
+    <div class="panel-left">
+        <div class="deco-circle"></div>
+        <div class="deco-circle"></div>
+        <div class="deco-circle"></div>
+
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+
+            <h1>Chào mừng<br>trở lại!</h1>
+            <p>Đăng nhập để tiếp tục trải nghiệm hệ thống đặt vé của chúng tôi.</p>
+
+            <div class="features">
+                <div class="feature-item"><div class="feature-dot"></div>Đặt vé nhanh chóng & dễ dàng</div>
+                <div class="feature-item"><div class="feature-dot"></div>Quản lý lịch trình cá nhân</div>
+                <div class="feature-item"><div class="feature-dot"></div>Hỗ trợ 24/7 mọi lúc mọi nơi</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel-right">
+        <div class="form-header">
+            <span class="tag">Hệ thống đặt vé</span>
+            <h2>Đăng nhập</h2>
+            <p>Vui lòng nhập thông tin tài khoản của bạn</p>
+        </div>
+
+        <form th:action="@{/auth/login}" method="post" th:object="${user}">
+
+            <!-- Toast error -->
+            <div th:if="${error}" id="login-alert" role="alert">
+                <div class="alert-icon">
+                    <svg viewBox="0 0 16 16" stroke-width="2"><path d="M8 3v5M8 11v1" stroke-linecap="round"/></svg>
+                </div>
+                <div class="alert-body">
+                    <div class="alert-title">Đăng nhập thất bại</div>
+                    <div class="alert-msg" th:text="${error}"></div>
+                </div>
+                <button class="close-btn" type="button" onclick="this.closest('#login-alert').remove()" aria-label="Đóng">×</button>
+            </div>
+
+            <!-- Username -->
+            <div class="field">
+                <label for="username-input">Tài khoản</label>
+                <div class="input-wrap">
+                    <input id="username-input" type="text" th:field="*{username}" placeholder="Nhập tên tài khoản" required>
+                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <small th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="field">
+                <label for="password-input">Mật khẩu</label>
+                <div class="input-wrap">
+                    <input id="password-input" type="password" th:field="*{password}" placeholder="Nhập mật khẩu" required>
+                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    <small th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Đăng nhập</button>
+
+            <div class="footer-link">
+                Chưa có tài khoản? <a th:href="@{/auth/register}">Đăng ký ngay</a>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+    const alert = document.getElementById('login-alert');
+    if (alert) {
+        setTimeout(() => {
+            alert.style.transition = 'opacity 0.5s, transform 0.5s';
+            alert.style.opacity = '0';
+            alert.style.transform = 'translateX(110%)';
+            setTimeout(() => alert.remove(), 500);
+        }, 3500);
+    }
+</script>
+
+</body>
+</html>

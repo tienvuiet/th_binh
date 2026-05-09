@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Bus Ticket Pro — Chọn ghế</title>
+    <link rel="stylesheet" th:href="@{/css/passenger.css}"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700&display=swap" rel="stylesheet"/>
+    <style>
+        /* =====================================================
+           DESIGN TOKENS — identical to home.html
+           ===================================================== */
+        :root {
+            --brand:        #0f5af0;
+            --brand-dark:   #0a44c2;
+            --brand-mid:    #3b7afb;
+            --brand-light:  #e8f0fe;
+            --brand-xlight: #f3f7ff;
+            --accent:       #ff6b35;
+            --accent-light: #fff3ee;
+            --success:      #18a057;
+            --success-bg:   #e6f7ee;
+            --muted:        #94a3b8;
+            --muted-bg:     #f1f5f9;
+            --surface:      #ffffff;
+            --bg:           #f0f4fa;
+            --border:       #dde4ef;
+            --text:         #111827;
+            --text-2:       #4b5563;
+            --text-3:       #9ca3af;
+            --radius-sm:    8px;
+            --radius:       14px;
+            --radius-lg:    20px;
+            --shadow:       0 4px 20px rgba(15,90,240,.09);
+            --shadow-lg:    0 12px 48px rgba(15,90,240,.14);
+            --font:         'Be Vietnam Pro', sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 200;
+            box-shadow: 0 2px 16px rgba(15,90,240,.07);
+        }
+        .navbar-inner {
+            max-width: 1200px; margin: 0 auto;
+            padding: 0 28px; height: 66px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px;
+            text-decoration: none; font-size: 20px; font-weight: 800;
+            color: var(--brand); letter-spacing: -0.5px;
+        }
+        .nav-brand i { font-size: 28px; }
+        .nav-brand em { font-style: italic; color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 4px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 6px;
+            text-decoration: none; color: var(--text-2);
+            font-size: 14px; font-weight: 500;
+            padding: 8px 14px; border-radius: var(--radius-sm);
+            transition: background .16s, color .16s;
+        }
+        .nav-link:hover { background: var(--brand-xlight); color: var(--brand); }
+        .nav-auth { display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+        .btn-ghost {
+            padding: 8px 18px; border: 1.5px solid var(--border);
+            color: var(--text-2); border-radius: var(--radius-sm);
+            text-decoration: none; font-size: 14px; font-weight: 600;
+            transition: border-color .16s, color .16s;
+        }
+        .btn-ghost:hover { border-color: var(--brand); color: var(--brand); }
+        .btn-cta {
+            padding: 8px 20px; background: var(--brand); color: #fff;
+            border-radius: var(--radius-sm); text-decoration: none;
+            font-size: 14px; font-weight: 700;
+            transition: background .16s, box-shadow .16s;
+        }
+        .btn-cta:hover { background: var(--brand-dark); box-shadow: 0 4px 14px rgba(15,90,240,.35); }
+        .nav-user-wrap { position: relative; margin-left: 8px; }
+        .nav-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand), var(--brand-mid));
+            color: #fff; font-weight: 800; font-size: 15px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: none; transition: box-shadow .16s;
+        }
+        .nav-avatar:hover { box-shadow: 0 0 0 3px rgba(15,90,240,.25); }
+        .dropdown-menu {
+            display: none; position: absolute;
+            top: calc(100% + 10px); right: 0;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); box-shadow: var(--shadow-lg);
+            min-width: 190px; overflow: hidden;
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-header {
+            padding: 12px 16px 10px; font-size: 12px; font-weight: 700;
+            color: var(--text-3); text-transform: uppercase; letter-spacing: .6px;
+            border-bottom: 1px solid var(--border); background: var(--muted-bg);
+        }
+        .dropdown-menu a, .dropdown-logout {
+            display: flex; align-items: center; gap: 9px;
+            padding: 11px 16px; font-size: 14px; font-weight: 500;
+            color: var(--text); text-decoration: none;
+            background: none; border: none; width: 100%;
+            cursor: pointer; font-family: var(--font); transition: background .14s;
+        }
+        .dropdown-menu a:hover, .dropdown-logout:hover { background: var(--brand-xlight); color: var(--brand); }
+        .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+        /* ── LOOKUP PAGE STYLES ── */
+        .lookup-page {
+            flex: 1;
+            padding: 40px 20px 60px;
+            background: var(--bg);
+        }
+        .lookup-inner {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        /* Search card */
+        .lookup-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            padding: 24px 26px 22px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+        }
+        .lookup-header { margin-bottom: 18px; }
+        .lookup-header h1 {
+            font-size: 20px; font-weight: 800; color: var(--text);
+            margin: 0 0 4px; display: flex; align-items: center; gap: 9px;
+        }
+        .lookup-header h1 i { color: var(--brand); font-size: 22px; }
+        .lookup-header p { font-size: 13px; color: var(--text-3); margin: 0; }
+
+        .lookup-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .lf-group { display: flex; flex-direction: column; gap: 5px; }
+        .lf-group label {
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            letter-spacing: .6px; color: var(--text-3);
+        }
+        .lf-group input {
+            height: 42px; padding: 0 13px;
+            border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+            font-size: 14px; font-family: var(--font); color: var(--text);
+            background: var(--bg); outline: none; transition: border-color .15s, background .15s;
+        }
+        .lf-group input:focus { border-color: var(--brand); background: var(--surface); }
+        .lf-group input::placeholder { color: var(--text-3); }
+
+        .btn-lookup {
+            height: 42px; padding: 0 22px;
+            background: var(--brand); color: #fff; border: none;
+            border-radius: var(--radius-sm); font-size: 14px; font-weight: 700;
+            font-family: var(--font); cursor: pointer;
+            display: flex; align-items: center; gap: 7px;
+            white-space: nowrap; transition: background .15s;
+        }
+        .btn-lookup:hover { background: var(--brand-dark); }
+
+        .lookup-alert {
+            margin-top: 14px; padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            background: #fee2e2; color: #991b1b;
+            font-size: 13px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        /* Section bar */
+        .section-bar {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 12px;
+        }
+        .section-bar h2 {
+            font-size: 14px; font-weight: 700; color: var(--text); margin: 0;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .section-bar h2 i { color: var(--brand); font-size: 17px; }
+        .section-bar .count-pill {
+            margin-left: auto; font-size: 12px; font-weight: 700;
+            color: var(--text-3); background: var(--muted-bg);
+            border: 1px solid var(--border); border-radius: 20px; padding: 2px 10px;
+        }
+
+        /* Ticket card */
+        .ticket-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            overflow: hidden;
+            transition: box-shadow .15s;
+        }
+        .ticket-card:hover { box-shadow: var(--shadow); }
+        .ticket-card.paid     { border-left-color: var(--success); }
+        .ticket-card.pending  { border-left-color: #f59e0b; }
+        .ticket-card.cancelled{ border-left-color: var(--border); opacity: .6; }
+
+        .tc-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 13px 18px 0; gap: 10px; flex-wrap: wrap;
+        }
+        .tc-head-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+
+        .tc-code {
+            font-size: 12px; font-weight: 800; letter-spacing: .3px;
+            color: var(--brand); background: var(--brand-light);
+            padding: 3px 9px; border-radius: 6px;
+            font-family: 'Courier New', monospace;
+        }
+        .ticket-card.cancelled .tc-code { color: var(--text-3); background: var(--muted-bg); }
+
+        .tc-badge {
+            font-size: 11px; font-weight: 700;
+            padding: 3px 10px; border-radius: 20px;
+        }
+        .tc-badge.paid     { background: var(--success-bg); color: var(--success); }
+        .tc-badge.pending  { background: #fef3c7; color: #92400e; }
+        .tc-badge.cancelled{ background: var(--muted-bg); color: var(--text-3); }
+
+        .tc-actions { display: flex; gap: 7px; flex-shrink: 0; }
+
+        .btn-pay {
+            height: 30px; padding: 0 13px;
+            background: var(--brand); color: #fff; border: none;
+            border-radius: var(--radius-sm); font-size: 12px; font-weight: 700;
+            font-family: var(--font); cursor: pointer; text-decoration: none;
+            display: flex; align-items: center; gap: 5px; transition: background .14s;
+        }
+        .btn-pay:hover { background: var(--brand-dark); }
+
+        .btn-cancel {
+            height: 30px; padding: 0 12px;
+            background: none; border: 1.5px solid #fca5a5; color: #dc2626;
+            border-radius: var(--radius-sm); font-size: 12px; font-weight: 700;
+            font-family: var(--font); cursor: pointer;
+            display: flex; align-items: center; gap: 5px; transition: background .14s;
+        }
+        .btn-cancel:hover { background: #fee2e2; }
+        .btn-cancel:disabled { opacity: .5; cursor: not-allowed; }
+
+        .tc-body {
+            display: grid;
+            grid-template-columns: 2fr 1.4fr .75fr 1fr;
+            gap: 10px;
+            padding: 12px 18px;
+        }
+        .tc-info > span {
+            display: block; font-size: 11px; color: var(--text-3); margin-bottom: 3px;
+        }
+        .tc-info > strong {
+            font-size: 13px; font-weight: 700; color: var(--text);
+            display: flex; align-items: center; gap: 4px;
+        }
+        .tc-info > strong i { font-size: 12px; color: var(--border); }
+        .tc-info > strong.price { color: var(--accent); font-size: 14px; font-weight: 800; }
+        .ticket-card.cancelled .tc-info > strong { text-decoration: line-through; color: var(--text-3); }
+
+        .tc-foot {
+            border-top: 1px solid var(--border);
+            padding: 8px 18px;
+            display: flex; gap: 16px; flex-wrap: wrap;
+        }
+        .tc-foot span {
+            font-size: 12px; color: var(--text-3);
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        /* Empty state */
+        .lookup-empty {
+            text-align: center; padding: 64px 20px;
+        }
+        .lookup-empty i { font-size: 52px; display: block; margin-bottom: 14px; color: var(--border); }
+        .lookup-empty p { font-size: 15px; color: var(--text-2); margin-bottom: 6px; }
+        .lookup-empty small { font-size: 13px; color: var(--text-3); }
+        .lookup-empty a { color: var(--brand); font-weight: 700; text-decoration: none; }
+        .lookup-empty a:hover { text-decoration: underline; }
+
+        /* Footer */
+        .site-footer { background: var(--surface); border-top: 1px solid var(--border); margin-top: auto; }
+        .footer-inner {
+            max-width: 1200px; margin: 0 auto; padding: 22px 28px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        }
+        .footer-brand { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: var(--brand); }
+        .footer-brand em { font-style: italic; color: var(--accent); }
+        .footer-brand i { font-size: 22px; }
+        .footer-copy { font-size: 13px; color: var(--text-3); }
+        .footer-links { display: flex; gap: 20px; }
+        .footer-links a { font-size: 13px; color: var(--text-2); text-decoration: none; font-weight: 500; transition: color .14s; }
+        .footer-links a:hover { color: var(--brand); }
+
+        /* Responsive */
+        @media (max-width: 680px) {
+            .lookup-form { grid-template-columns: 1fr; }
+            .btn-lookup { justify-content: center; }
+            .tc-body { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 420px) {
+            .tc-body { grid-template-columns: 1fr; }
+            .tc-head { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 480px) { .nav-link span { display: none; } }
+    </style>
+</head>
+
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ══════════════════════════════════════════════
+     MAIN — chỉ phần này được chỉnh sửa
+     ══════════════════════════════════════════════ -->
+<main class="lookup-page">
+    <div class="lookup-inner">
+
+        <!-- SEARCH CARD -->
+        <div class="lookup-card">
+            <div class="lookup-header">
+                <h1><i class="ti ti-ticket"></i> Tra cứu / Vé của tôi</h1>
+                <p>Nhập mã vé và số điện thoại để tra cứu. Đăng nhập để xem toàn bộ vé của bạn.</p>
+            </div>
+
+            <form th:action="@{/passenger/tickets}" method="get" class="lookup-form">
+                <div class="lf-group">
+                    <label for="ticketCode">Mã vé</label>
+                    <input id="ticketCode" type="text" name="ticketCode"
+                           th:value="${ticketCode}" placeholder="Ví dụ: TCK123456"/>
+                </div>
+                <div class="lf-group">
+                    <label for="phone">Số điện thoại</label>
+                    <input id="phone" type="text" name="phone"
+                           th:value="${phone}" placeholder="Ví dụ: 0987654321"/>
+                </div>
+                <button type="submit" class="btn-lookup">
+                    <i class="ti ti-search"></i> Tra cứu
+                </button>
+            </form>
+
+            <div th:if="${errorMsg}" class="lookup-alert">
+                <i class="ti ti-alert-circle"></i>
+                <span th:text="${errorMsg}"></span>
+            </div>
+        </div>
+
+        <!-- DANH SÁCH VÉ -->
+        <div th:if="${not #lists.isEmpty(tickets)}">
+            <div class="section-bar">
+                <h2>
+                    <i th:class="${searched} ? 'ti ti-search' : 'ti ti-ticket'"></i>
+                    <span th:text="${searched} ? 'Kết quả tra cứu' : 'Vé của tôi'">Vé</span>
+                </h2>
+                <span class="count-pill" th:text="${#lists.size(tickets)} + ' vé'">0 vé</span>
+            </div>
+
+            <div th:each="t : ${tickets}"
+                 class="ticket-card"
+                 th:classappend="${t.status == 'PAID'} ? ' paid'
+                               : (${t.status == 'PENDING'} ? ' pending' : ' cancelled')">
+
+                <!-- HEAD: mã + badge + nút -->
+                <div class="tc-head">
+                    <div class="tc-head-left">
+                        <code class="tc-code" th:text="${t.ticketCode}">TCK000000</code>
+                        <span class="tc-badge"
+                              th:classappend="${t.status == 'PAID'} ? ' paid'
+                                            : (${t.status == 'PENDING'} ? ' pending' : ' cancelled')"
+                              th:switch="${t.status}">
+                            <span th:case="'PAID'">✓ Đã thanh toán</span>
+                            <span th:case="'PENDING'">⏳ Chờ thanh toán</span>
+                            <span th:case="'CANCELLED'">✕ Đã hủy</span>
+                            <span th:case="*" th:text="${t.status}"></span>
+                        </span>
+                    </div>
+
+                    <div class="tc-actions" th:if="${t.status == 'PENDING'}">
+                        <a th:if="${t.status == 'PENDING'}"
+                           th:href="@{/passenger/payment(tickets=${t.ticketCode})}"
+                           class="btn-pay">
+                            <i class="ti ti-credit-card"></i> Thanh toán
+                        </a>
+                        <button class="btn-cancel"
+                                th:data-code="${t.ticketCode}"
+                                onclick="handleCancel(this)">
+                            <i class="ti ti-x"></i> Hủy vé
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BODY: 4 cột thông tin -->
+                <div class="tc-body">
+                    <div class="tc-info">
+                        <span>Tuyến đường</span>
+                        <strong>
+                            <span th:text="${t.departureName}"></span>
+                            <i class="ti ti-arrow-right"></i>
+                            <span th:text="${t.arrivalName}"></span>
+                        </strong>
+                    </div>
+                    <div class="tc-info">
+                        <span>Khởi hành</span>
+                        <strong th:text="${#temporals.format(t.departureDatetime, 'dd/MM/yyyy HH:mm')}"></strong>
+                    </div>
+                    <div class="tc-info">
+                        <span>Số ghế</span>
+                        <strong th:text="${t.seatNumber}"></strong>
+                    </div>
+                    <div class="tc-info">
+                        <span>Giá vé</span>
+                        <strong class="price"
+                                th:text="${#numbers.formatDecimal(t.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                    </div>
+                </div>
+
+                <!-- FOOT: thông tin phụ -->
+                <div class="tc-foot">
+                    <span th:if="${t.licensePlate != null and !#strings.isEmpty(t.licensePlate)}">
+                        <i class="ti ti-bus"></i>
+                        <span th:text="${t.licensePlate}"></span>
+                    </span>
+                    <span th:if="${t.driverName != null and !#strings.isEmpty(t.driverName)}">
+                        <i class="ti ti-user"></i>
+                        <span th:text="${t.driverName}"></span>
+                    </span>
+                    <span th:if="${t.busType != null and !#strings.isEmpty(t.busType)}">
+                        <i class="ti ti-armchair"></i>
+                        <span th:text="${t.busType}"></span>
+                    </span>
+                    <span th:if="${t.fullName != null and !#strings.isEmpty(t.fullName)}">
+                        <i class="ti ti-id-badge"></i>
+                        <span th:text="${t.fullName}"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div class="lookup-empty"
+             th:if="${#lists.isEmpty(tickets) and errorMsg == null}">
+            <i class="ti ti-ticket-off"></i>
+            <p th:text="${searched} ? 'Không tìm thấy vé phù hợp.' : 'Bạn chưa có vé nào.'"></p>
+            <small th:if="${!searched}">
+                <a th:href="@{/home}">Đặt vé ngay</a> để bắt đầu hành trình.
+            </small>
+        </div>
+
+    </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+<div th:replace="~{fragments/layout :: navScript}"></div>
+
+<script>
+    function handleCancel(btn) {
+        const code = btn.dataset.code;
+        if (!confirm('Bạn có chắc muốn hủy vé ' + code + '?\nHành động này không thể hoàn tác.')) return;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ti ti-loader-2"></i> Đang hủy...';
+
+        fetch('/passenger/tickets/' + code + '/cancel', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Hủy vé thất bại.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="ti ti-x"></i> Hủy vé';
+                }
+            })
+            .catch(() => {
+                alert('Đã xảy ra lỗi kết nối.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ti ti-x"></i> Hủy vé';
+            });
+    }
+</script>
+
+</body>
+</html>

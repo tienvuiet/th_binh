@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Danh mục xe')}"></head>
+<body>
+<div class="admin-wrap">
+
+    <th:block th:replace="~{fragments/layout :: sidebar(active='bus')}"/>
+
+    <div class="main">
+        <th:block th:replace="~{fragments/layout :: topbar(title='Danh mục xe', breadcrumb='Admin / Danh mục xe')}"/>
+
+        <div class="page-content">
+            <th:block th:replace="~{fragments/layout :: flash}"/>
+
+            <!-- Page header -->
+            <div class="page-header">
+                <div>
+                    <div class="page-header-title">Danh mục xe (Bus)</div>
+                    <div class="page-header-sub">Quản lý toàn bộ xe trong hệ thống</div>
+                </div>
+                <a href="/admin/bus/create" class="btn btn-primary">
+                    <i class="ti ti-plus"></i> Thêm xe mới
+                </a>
+            </div>
+
+            <!-- Table card -->
+            <div class="card">
+
+                <!-- Search bar -->
+                <div class="filter-bar">
+                    <form method="get" th:action="@{/admin/bus/list}" style="display:flex; gap:10px; align-items:center; flex:1">
+                        <div class="search-input-wrap">
+                            <i class="ti ti-search"></i>
+                            <input type="text" name="keyword" class="search-input"
+                                   placeholder="Tìm biển số, tài xế, hãng xe ...."
+                                   th:value="${keyword}"/>
+                        </div>
+
+                        <select name="type" class="form-control" style="width:150px; padding:8px 36px 8px 12px">
+                            <option value="">Tất cả loại xe</option>
+                            <option value="LIMOUSINE" th:selected="${type == 'LIMOUSINE'}">Limousine</option>
+                            <option value="SLEEPER" th:selected="${type == 'SLEEPER'}">Giường nằm</option>
+                            <option value="SEAT" th:selected="${type == 'SEAT'}">Ghế ngồi</option>
+                            <option value="VIP" th:selected="${type == 'VIP'}">VIP</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-filter"></i> Lọc
+                        </button>
+
+                        <a th:href="@{/admin/bus/list}" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-x"></i> Xóa lọc
+                        </a>
+                    </form>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Biển số xe</th>
+                            <th>Loại xe</th>
+                            <th>Hãng xe</th>
+                            <th>Tổng ghế</th>
+                            <th>Tài xế </th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Empty state -->
+                        <tr th:if="${#lists.isEmpty(buses)}">
+                            <td colspan="7" style="text-align:center; padding:40px; color:var(--text-hint)">
+                                <i class="ti ti-bus-off" style="font-size:32px; display:block; margin-bottom:8px"></i>
+                                Không tìm thấy xe nào
+                            </td>
+                        </tr>
+                        <!-- Data rows -->
+                        <tr th:each="bus, stat : ${buses}">
+                            <td style="color:var(--text-hint)"
+                                th:text="${current * pageSize + stat.index + 1}">
+                                1
+                            </td>
+                            <td>
+                                <a th:href="@{/admin/bus/{id}(id=${bus.id})}"
+                                   style="color:var(--blue); font-weight:600; text-decoration:none"
+                                   th:text="${bus.licensePlate}">51B-12345</a>
+                            </td>
+                            <td>
+                                <span class="badge badge-blue" th:text="${bus.typeName}">Loại xe</span>
+                            </td>
+                            <td th:text="${bus.companyName}">Phương Trang</td>
+                            <td>
+                                <span style="font-weight:500" th:text="${bus.totalSeats}">34</span>
+                                <span style="color:var(--text-hint); font-size:12px"> ghế</span>
+                            </td>
+                            <td th:text="${bus.driverName != null ? bus.driverName : '— Chưa phân công'}">Nguyễn Văn A</td>
+                            <td>
+                                <div class="action-btns">
+                                    <a class="btn-icon btn-icon-view"
+                                       th:href="@{/admin/bus/{id}(id=${bus.id})}"
+                                       title="Xem chi tiết">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                    <a class="btn-icon btn-icon-edit"
+                                       th:href="@{|/admin/bus/edit/${bus.id}|}"
+                                       title="Chỉnh sửa">
+                                        <i class="ti ti-edit"></i>
+                                    </a>
+
+                                    <a class="btn-icon btn-icon-del"
+                                            th:href="@{|/admin/bus/delete/${bus.id}|}"
+                                            title="Xóa"
+                                            onclick="return confirm('Bạn có chắc chắn muốn xóa xe này không?')"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer / Pagination -->
+<!--                <div class="card-footer">-->
+<!--                    <span th:text="'Hiển thị ' + ${buses.numberOfElements} + ' / ' + ${buses.totalElements} + ' xe'">Hiển thị 10 / 12 xe</span>-->
+<!--                    <th:block th:replace="~{fragments/layout :: pagination(page=${buses}, baseUrl='/admin/bus')}"/>-->
+<!--                </div>-->
+
+            </div>
+            <!-- /card -->
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

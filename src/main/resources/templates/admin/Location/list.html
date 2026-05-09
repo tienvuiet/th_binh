@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Địa điểm')}"></head>
+<body>
+<div class="admin-wrap">
+
+    <th:block th:replace="~{fragments/layout :: sidebar(active='location')}"/>
+
+    <div class="main">
+        <th:block th:replace="~{fragments/layout :: topbar(title='Địa điểm', breadcrumb='Admin / Địa điểm')}"/>
+
+        <div class="page-content">
+
+            <div class="page-header">
+                <div>
+                    <div class="page-header-title">Địa điểm</div>
+                    <div class="page-header-sub">Danh sách bến xe, sân bay, trạm dừng trong hệ thống</div>
+                </div>
+            </div>
+
+            <div class="readonly-notice" style="margin-bottom:16px">
+                <i class="ti ti-info-circle"></i>
+                Dữ liệu địa điểm được seed cố định trong hệ thống. Admin chỉ có quyền xem.
+            </div>
+
+            <div class="card">
+
+                <div class="filter-bar">
+                    <form method="get" action="/admin/location" style="display:flex; gap:10px; align-items:center">
+                        <div class="search-input-wrap">
+                            <i class="ti ti-search"></i>
+                            <input type="text" name="keyword" class="search-input"
+                                   placeholder="Tìm địa điểm, tỉnh thành..."
+                                   th:value="${keyword}"/>
+                        </div>
+                        <select name="locType" class="form-control" style="width:160px; padding:8px 36px 8px 12px">
+                            <option value="">Tất cả loại</option>
+                            <option value="BUS_STATION"  th:selected="${locType == 'BUS_STATION'}">Bến xe</option>
+                            <option value="AIRPORT"      th:selected="${locType == 'AIRPORT'}">Sân bay</option>
+                            <option value="STOP"         th:selected="${locType == 'STOP'}">Trạm dừng</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-filter"></i> Lọc
+                        </button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Mã địa điểm</th>
+                            <th>Tên địa điểm</th>
+                            <th>Tỉnh / Thành phố</th>
+                            <th>Loại</th>
+                            <th>Địa chỉ</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(locations)}">
+                            <td colspan="6" style="text-align:center; padding:40px; color:var(--text-hint)">
+                                <i class="ti ti-map-off" style="font-size:32px; display:block; margin-bottom:8px"></i>
+                                Không có địa điểm nào
+                            </td>
+                        </tr>
+                        <tr th:each="loc, stat : ${locations}">
+                            <td style="color:var(--text-hint)" th:text="${stat.index + 1}">1</td>
+                            <td>
+                                <span class="badge badge-blue" th:text="${loc.code}">L001</span>
+                            </td>
+                            <td>
+                                <div style="font-weight:500" th:text="${loc.name}">Bến xe Miền Đông</div>
+                            </td>
+                            <td th:text="${loc.province}">TP.HCM</td>
+                            <td>
+                  <span class="badge badge-blue"
+                        th:if="${loc.type.name() == 'BUS_STATION'}">
+                    <i class="ti ti-bus"></i> Bến xe
+                  </span>
+                                <span class="badge badge-amber"
+                                      th:if="${loc.type.name() == 'AIRPORT'}">
+                    <i class="ti ti-plane"></i> Sân bay
+                  </span>
+                                <span class="badge badge-green"
+                                      th:if="${loc.type.name() == 'STOP'}">
+                    <i class="ti ti-map-pin"></i> Trạm dừng
+                  </span>
+                            </td>
+                            <td style="color:var(--text-muted); font-size:13px"
+                                th:text="${loc.address}">123 Đinh Bộ Lĩnh, Q. Bình Thạnh</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer">
+                    <span th:text="'Tổng ' + ${#lists.size(locations)} + ' địa điểm'">Tổng 24 địa điểm</span>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(title='Danh mục vé')}"></head>
+<body>
+<div class="admin-wrap">
+
+    <th:block th:replace="~{fragments/layout :: sidebar(active='ticket')}"/>
+
+    <div class="main">
+        <th:block th:replace="~{fragments/layout :: topbar(title='Danh mục vé', breadcrumb='Admin / Danh mục vé')}"/>
+
+        <div class="page-content">
+            <th:block th:replace="~{fragments/layout :: flash}"/>
+
+            <!-- Page header -->
+            <div class="page-header">
+                <div>
+                    <div class="page-header-title">Danh mục vé (Ticket)</div>
+                    <div class="page-header-sub">Quản lý toàn bộ vé trong hệ thống</div>
+                </div>
+
+            </div>
+
+            <!-- Table card -->
+            <div class="card">
+
+                <!-- Search bar -->
+                <div class="filter-bar">
+                    <form method="get" th:action="@{/admin/ticket/list}" style="display:flex; gap:10px; align-items:center; flex:1">
+                        <div class="search-input-wrap">
+                            <i class="ti ti-search"></i>
+                            <input type="text" name="keyword" class="search-input"
+                                   placeholder="Tìm kiếm theo tên khách hàng ...."
+                                   th:value="${keyword}"/>
+                        </div>
+
+
+
+                        <button type="submit" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-filter"></i> Lọc
+                        </button>
+
+                        <a th:href="@{/admin/ticket/list}" class="btn btn-secondary btn-sm">
+                            <i class="ti ti-x"></i> Xóa lọc
+                        </a>
+                    </form>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Mã vé</th>
+                            <th>Khách hàng</th>
+                            <th>Số điện thoại</th>
+                            <th>Email</th>
+                            <th>Tuyến đường</th>
+                            <th>Ngày giờ đi</th>
+                            <th>Ghế</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày giờ đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Hành động</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <!-- Empty state -->
+                        <tr th:if="${#lists.isEmpty(tickets)}">
+                            <td colspan="7" style="text-align:center; padding:40px; color:var(--text-hint)">
+                                <i class="ti ti-bus-off" style="font-size:32px; display:block; margin-bottom:8px"></i>
+                                Không tìm thấy vé nào
+                            </td>
+                        </tr>
+                        <!-- Data rows -->
+                        <tr th:each="ticket, stat : ${tickets}">
+                            <td style="color:var(--text-hint)"
+                                th:text="${current * pageSize + stat.index + 1}">
+                                1
+                            </td>
+
+                            <td>
+                                <a th:href="@{/admin/tiket/{id}(id=${ticket.id})}"
+                                   style="color:var(--blue); font-weight:600; text-decoration:none"
+                                   th:text="${ticket.ticketCode}">
+                                    TCK001
+                                </a>
+                            </td>
+
+                            <td>
+        <span class="badge badge-blue" th:text="${ticket.fullName}">
+            Nguyễn Văn A
+        </span>
+                            </td>
+
+                            <td th:text="${ticket.phone}">0123456789</td>
+
+                            <td th:text="${ticket.email}">email@gmail.com</td>
+
+                            <!-- Tuyến đường -->
+                            <td>
+        <span th:if="${ticket.trip != null
+                      and ticket.trip.route != null
+                      and ticket.trip.route.departureLocation != null
+                      and ticket.trip.route.arrivalLocation != null}"
+              th:text="${ticket.trip.route.departureLocation.name + ' → ' + ticket.trip.route.arrivalLocation.name}">
+            Hà Nội → Hải Phòng
+        </span>
+
+                                <span th:unless="${ticket.trip != null
+                          and ticket.trip.route != null
+                          and ticket.trip.route.departureLocation != null
+                          and ticket.trip.route.arrivalLocation != null}">
+            Chưa có tuyến
+        </span>
+                            </td>
+
+                            <!-- Ngày giờ đi -->
+                            <td>
+        <span th:if="${ticket.trip != null and ticket.trip.departureDatetime != null}"
+              th:text="${#temporals.format(ticket.trip.departureDatetime, 'dd/MM/yyyy HH:mm')}">
+            20/12/2025 08:00
+        </span>
+
+                                <span th:unless="${ticket.trip != null and ticket.trip.departureDatetime != null}">
+            Chưa có giờ đi
+        </span>
+                            </td>
+
+                            <!-- Ghế -->
+                            <td>
+        <span th:if="${ticket.seat != null}"
+              th:text="${ticket.seat.seatNumber}">
+            A01
+        </span>
+
+                                <span th:unless="${ticket.seat != null}">
+            Chưa có ghế
+        </span>
+                            </td>
+
+                            <td th:text="${ticket.status}">PENDING</td>
+
+                            <td th:text="${#temporals.format(ticket.bookedAt, 'dd/MM/yyyy HH:mm')}">
+                                20/12/2025 07:30
+                            </td>
+
+                            <td th:text="${#numbers.formatDecimal(ticket.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'">
+                                200,000 VNĐ
+                            </td>
+
+                            <td>
+                                <div class="action-btns">
+
+                                    <!-- Duyệt vé: PENDING -> PAID, ghế -> BOOKED -->
+                                    <form th:if="${ticket.status.name() == 'PENDING'}"
+                                          th:action="@{/admin/ticket/{id}/approve(id=${ticket.id})}"
+                                          method="post"
+                                          style="display:inline">
+
+                                        <input type="hidden" name="keyword" th:value="${keyword}">
+                                        <input type="hidden" name="page" th:value="${current}">
+
+                                        <input type="hidden"
+                                               th:if="${_csrf != null}"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit"
+                                                class="btn-icon btn-icon-edit"
+                                                style="border:none; cursor:pointer"
+                                                onclick="return confirm('Bạn có duyệt vé này?')"
+                                                title="Duyệt">
+                                            <i class="ti ti-check"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Hủy vé: ticket -> CANCELLED, ghế -> AVAILABLE -->
+                                    <form th:if="${ticket.status.name() != 'CANCELLED'}"
+                                          th:action="@{/admin/ticket/{id}/cancel(id=${ticket.id})}"
+                                          method="post"
+                                          style="display:inline">
+
+                                        <input type="hidden" name="keyword" th:value="${keyword}">
+                                        <input type="hidden" name="page" th:value="${current}">
+
+                                        <input type="hidden"
+                                               th:if="${_csrf != null}"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+
+                                        <button type="submit"
+                                                class="btn-icon btn-icon-del"
+                                                style="border:none; cursor:pointer"
+                                                onclick="return confirm('Bạn có chắc chắn muốn hủy vé này?')"
+                                                title="Hủy">
+                                            <i class="ti ti-copy-x"></i>
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer / Pagination -->
+                <!--                <div class="card-footer">-->
+                <!--                    <span th:text="'Hiển thị ' + ${buses.numberOfElements} + ' / ' + ${buses.totalElements} + ' xe'">Hiển thị 10 / 12 xe</span>-->
+                <!--                    <th:block th:replace="~{fragments/layout :: pagination(page=${buses}, baseUrl='/admin/bus')}"/>-->
+                <!--                </div>-->
+
+            </div>
+            <!-- /card -->
+
+        </div>
+    </div>
+</div>
+</body>
+</html>
